@@ -252,3 +252,122 @@ export async function unassignDeveloperFromProject(
   return (await response.json()) as Project;
 }
 
+export interface KpiSummary {
+  commits: number;
+  pull_requests: number;
+  prs_merged: number;
+  work_items_completed: number;
+  bugs_closed: number;
+  code_churn: number;
+  pr_merge_rate: number;
+}
+
+export interface KpiSnapshot {
+  id: string;
+  developer_id: string;
+  project_id: string;
+  commits: number;
+  pull_requests: number;
+  prs_merged: number;
+  work_items_completed: number;
+  bugs_closed: number;
+  code_churn: number;
+  captured_at: string;
+}
+
+export interface DashboardDeveloperItem {
+  developer_id: string;
+  name: string;
+  role: string;
+  active: boolean;
+  summary: KpiSummary;
+}
+
+export interface DashboardProjectItem {
+  project_id: string;
+  name: string;
+  azure_ref: string;
+  developers_count: number;
+  summary: KpiSummary;
+}
+
+export interface DashboardData {
+  total_developers: number;
+  active_developers: number;
+  total_projects: number;
+  summary: KpiSummary;
+  developers: DashboardDeveloperItem[];
+  projects: DashboardProjectItem[];
+  last_synced_at: string | null;
+}
+
+export interface DeveloperKpisData {
+  developer_id: string;
+  name: string;
+  role: string;
+  summary: KpiSummary;
+  snapshots: KpiSnapshot[];
+}
+
+export interface ProjectKpisData {
+  project_id: string;
+  name: string;
+  azure_ref: string;
+  summary: KpiSummary;
+  snapshots: KpiSnapshot[];
+}
+
+export interface SyncResult {
+  projects_synced: number;
+  snapshots_created: number;
+}
+
+export async function fetchDashboard(): Promise<DashboardData> {
+  const response = await fetch(`${API_BASE_URL}/kpis/dashboard`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as DashboardData;
+}
+
+export async function triggerKpiSync(projectId?: string): Promise<SyncResult> {
+  const response = await fetch(`${API_BASE_URL}/kpis/sync`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(projectId ? { project_id: projectId } : {}),
+  });
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as SyncResult;
+}
+
+export async function fetchDeveloperKpis(
+  developerId: string,
+): Promise<DeveloperKpisData> {
+  const response = await fetch(`${API_BASE_URL}/kpis/developers/${developerId}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as DeveloperKpisData;
+}
+
+export async function fetchProjectKpis(
+  projectId: string,
+): Promise<ProjectKpisData> {
+  const response = await fetch(`${API_BASE_URL}/kpis/projects/${projectId}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as ProjectKpisData;
+}
+
