@@ -51,7 +51,15 @@ class ProjectRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def list_all(self) -> list[Project]:
+    async def get_by_azure_ref(
+        self,
+        azure_organization: str,
+        azure_project: str,
+    ) -> Optional[Project]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def list_all(self, search: Optional[str] = None) -> list[Project]:
         raise NotImplementedError
 
     @abstractmethod

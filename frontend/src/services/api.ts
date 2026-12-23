@@ -140,3 +140,115 @@ export async function deleteDeveloper(developerId: string): Promise<void> {
   }
 }
 
+export interface Project {
+  id: string;
+  name: string;
+  azure_project: string;
+  azure_organization: string;
+  description: string;
+  developer_ids: string[];
+  created_at: string;
+}
+
+export interface ProjectCreatePayload {
+  name: string;
+  azure_project: string;
+  azure_organization: string;
+  description: string;
+}
+
+export interface ProjectUpdatePayload {
+  name?: string;
+  azure_project?: string;
+  azure_organization?: string;
+  description?: string;
+}
+
+export async function listProjects(search?: string): Promise<Project[]> {
+  const params = new URLSearchParams();
+  if (search?.trim()) {
+    params.set("search", search.trim());
+  }
+  const query = params.toString();
+  const response = await fetch(
+    `${API_BASE_URL}/projects${query ? `?${query}` : ""}`,
+    { headers: { Accept: "application/json" } },
+  );
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as Project[];
+}
+
+export async function createProject(
+  payload: ProjectCreatePayload,
+): Promise<Project> {
+  const response = await fetch(`${API_BASE_URL}/projects`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as Project;
+}
+
+export async function updateProject(
+  projectId: string,
+  payload: ProjectUpdatePayload,
+): Promise<Project> {
+  const response = await fetch(`${API_BASE_URL}/projects/${projectId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as Project;
+}
+
+export async function deleteProject(projectId: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/projects/${projectId}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+}
+
+export async function assignDeveloperToProject(
+  projectId: string,
+  developerId: string,
+): Promise<Project> {
+  const response = await fetch(
+    `${API_BASE_URL}/projects/${projectId}/developers/${developerId}`,
+    { method: "POST", headers: { Accept: "application/json" } },
+  );
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as Project;
+}
+
+export async function unassignDeveloperFromProject(
+  projectId: string,
+  developerId: string,
+): Promise<Project> {
+  const response = await fetch(
+    `${API_BASE_URL}/projects/${projectId}/developers/${developerId}`,
+    { method: "DELETE", headers: { Accept: "application/json" } },
+  );
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as Project;
+}
+

@@ -1,9 +1,20 @@
+from app.application.use_cases.assign_developer_to_project import (
+    AssignDeveloperToProjectUseCase,
+    UnassignDeveloperFromProjectUseCase,
+)
 from app.application.use_cases.create_developer import CreateDeveloperUseCase
 from app.application.use_cases.developer_use_cases import (
     DeleteDeveloperUseCase,
     GetDeveloperUseCase,
     ListDevelopersUseCase,
     UpdateDeveloperUseCase,
+)
+from app.application.use_cases.project_use_cases import (
+    CreateProjectUseCase,
+    DeleteProjectUseCase,
+    GetProjectUseCase,
+    ListProjectsUseCase,
+    UpdateProjectUseCase,
 )
 from app.core.config import Settings
 from app.domain.services.developer_service import DeveloperService
@@ -74,3 +85,51 @@ class Container:
     @property
     def delete_developer_use_case(self) -> DeleteDeveloperUseCase:
         return DeleteDeveloperUseCase(developer_repository=self.developer_repository)
+
+    @property
+    def create_project_use_case(self) -> CreateProjectUseCase:
+        return CreateProjectUseCase(
+            project_repository=self.project_repository,
+            project_service=self.project_service,
+        )
+
+    @property
+    def list_projects_use_case(self) -> ListProjectsUseCase:
+        return ListProjectsUseCase(project_repository=self.project_repository)
+
+    @property
+    def get_project_use_case(self) -> GetProjectUseCase:
+        return GetProjectUseCase(project_repository=self.project_repository)
+
+    @property
+    def update_project_use_case(self) -> UpdateProjectUseCase:
+        return UpdateProjectUseCase(
+            project_repository=self.project_repository,
+            project_service=self.project_service,
+        )
+
+    @property
+    def delete_project_use_case(self) -> DeleteProjectUseCase:
+        return DeleteProjectUseCase(
+            project_repository=self.project_repository,
+            developer_repository=self.developer_repository,
+            project_service=self.project_service,
+        )
+
+    @property
+    def assign_developer_to_project_use_case(self) -> AssignDeveloperToProjectUseCase:
+        return AssignDeveloperToProjectUseCase(
+            project_repository=self.project_repository,
+            developer_repository=self.developer_repository,
+            project_service=self.project_service,
+        )
+
+    @property
+    def unassign_developer_from_project_use_case(
+        self,
+    ) -> UnassignDeveloperFromProjectUseCase:
+        return UnassignDeveloperFromProjectUseCase(
+            project_repository=self.project_repository,
+            developer_repository=self.developer_repository,
+            project_service=self.project_service,
+        )

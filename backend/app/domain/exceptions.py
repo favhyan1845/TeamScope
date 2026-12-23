@@ -8,3 +8,11 @@ class DeveloperNotFoundError(DomainError):
 
 class DeveloperAlreadyExistsError(DomainError):
     """Raised when a developer conflicts on a unique field."""
+
+
+class ProjectNotFoundError(DomainError):
+    """Raised when a project cannot be found."""
+
+
+class ProjectAlreadyExistsError(DomainError):
+    """Raised when a project conflicts on a unique Azure DevOps reference."""
