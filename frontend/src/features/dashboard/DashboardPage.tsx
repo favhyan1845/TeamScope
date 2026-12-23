@@ -5,8 +5,8 @@ const PHASES = [
   { name: "1. Setup", detail: "Estructura hexagonal, Docker Compose, MongoDB conectado", status: "done" },
   { name: "2. CRUD Developers", detail: "Dominio, repos Mongo, endpoints, tests unitarios y UI", status: "done" },
   { name: "3. CRUD Projects", detail: "Entidad proyecto, vínculo dev-proyecto, tests y UI", status: "done" },
-  { name: "4. Azure DevOps", detail: "Adaptador Azure REST API (commits, PRs, WITs)", status: "next" },
-  { name: "5. KPIs", detail: "Snapshots, cálculo de métricas y dashboard API", status: "pending" },
+  { name: "4. Azure DevOps", detail: "Adaptador Azure REST API (commits, PRs, WITs) y extractor", status: "done" },
+  { name: "5. KPIs", detail: "Snapshots, cálculo de métricas y dashboard API", status: "next" },
   { name: "6. Frontend Dashboard", detail: "Gráficas de avance por dev y proyecto", status: "pending" },
   { name: "7. Scheduler", detail: "Sincronización automática periódica", status: "pending" },
   { name: "8. Testing + Pulido", detail: "Tests unitarios y validación E2E", status: "pending" },
@@ -41,7 +41,7 @@ export function DashboardPage() {
         <div>
           <h1>Estado del Sistema</h1>
           <p className="subtitle">
-            Fase 3 completada · API base: <code>{getApiBaseUrl()}</code>
+            Fase 4 completada · API base: <code>{getApiBaseUrl()}</code>
           </p>
         </div>
         <button className="btn" type="button" onClick={() => void loadHealth()} disabled={loading}>

@@ -63,8 +63,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def root() -> dict[str, str]:
         return {
             "service": app_settings.app_name,
-            "version": "0.3.0",
-            "phase": "3 - CRUD Projects",
+            "version": "0.4.0",
+            "phase": "4 - Azure DevOps",
             "docs": "/docs",
             "health": "/api/health",
         }

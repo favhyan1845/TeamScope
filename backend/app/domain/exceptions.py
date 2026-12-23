@@ -16,3 +16,7 @@ class ProjectNotFoundError(DomainError):
 
 class ProjectAlreadyExistsError(DomainError):
     """Raised when a project conflicts on a unique Azure DevOps reference."""
+
+
+class AzureDevOpsError(DomainError):
+    """Raised when communicating with the Azure DevOps REST API fails."""
