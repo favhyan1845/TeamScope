@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 from typing import Any, Optional
 
 from app.domain.models.developer import Developer
@@ -82,6 +83,25 @@ class KpiRepository(ABC):
 
     @abstractmethod
     async def get_by_project(self, project_id: str) -> list[KpiSnapshot]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def list_all(self) -> list[KpiSnapshot]:
+        raise NotImplementedError
+
+
+class KpiMetricsExtractor(ABC):
+    @abstractmethod
+    def extract_project_snapshots(
+        self,
+        project_id: str,
+        developers: list[Developer],
+        commits: list[dict[str, Any]],
+        pull_requests: list[dict[str, Any]],
+        work_items: list[dict[str, Any]],
+        *,
+        captured_at: Optional[datetime] = None,
+    ) -> list[KpiSnapshot]:
         raise NotImplementedError
 
 

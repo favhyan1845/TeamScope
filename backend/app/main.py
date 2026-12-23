@@ -30,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await container.mongo.connect()
         await container.developer_repository.ensure_indexes()
         await container.project_repository.ensure_indexes()
+        await container.kpi_repository.ensure_indexes()
         scheduler.start()
         try:
             yield
@@ -63,8 +64,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def root() -> dict[str, str]:
         return {
             "service": app_settings.app_name,
-            "version": "0.4.0",
-            "phase": "4 - Azure DevOps",
+            "version": "0.5.0",
+            "phase": "5 - KPIs",
             "docs": "/docs",
             "health": "/api/health",
         }

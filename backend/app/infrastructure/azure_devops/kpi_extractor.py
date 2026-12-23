@@ -3,6 +3,7 @@ from typing import Any, Optional
 
 from app.domain.models.developer import Developer
 from app.domain.models.kpi import KpiSnapshot
+from app.domain.ports.repositories import KpiMetricsExtractor
 
 _COMPLETED_STATES = {"done", "closed", "resolved", "completed"}
 
@@ -49,7 +50,7 @@ def _calculate_commit_churn(commit: dict[str, Any]) -> int:
     return total
 
 
-class KpiExtractor:
+class KpiExtractor(KpiMetricsExtractor):
     """Maps raw Azure DevOps payloads into domain KpiSnapshot objects."""
 
     def extract_snapshot(

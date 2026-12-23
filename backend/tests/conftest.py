@@ -1,11 +1,17 @@
 from copy import deepcopy
-from typing import Optional
+from typing import Any, Optional
 
 import pytest
 
 from app.domain.models.developer import Developer
+from app.domain.models.kpi import KpiSnapshot
 from app.domain.models.project import Project
-from app.domain.ports.repositories import DeveloperRepository, ProjectRepository
+from app.domain.ports.repositories import (
+    AzureDevOpsGateway,
+    DeveloperRepository,
+    KpiRepository,
+    ProjectRepository,
+)
 
 
 class InMemoryDeveloperRepository(DeveloperRepository):
@@ -132,6 +138,57 @@ class InMemoryProjectRepository(ProjectRepository):
         return self._items.pop(project_id, None) is not None
 
 
+class InMemoryKpiRepository(KpiRepository):
+    """In-memory implementation of KpiRepository for isolated unit tests."""
+
+    def __init__(self) -> None:
+        self._items: list[KpiSnapshot] = []
+        self._seq = 1
+
+    async def save_snapshot(self, snapshot: KpiSnapshot) -> KpiSnapshot:
+        stored = deepcopy(snapshot)
+        stored.id = f"kpi-{self._seq}"
+        self._seq += 1
+        self._items.append(stored)
+        return deepcopy(stored)
+
+    async def get_by_developer(self, developer_id: str) -> list[KpiSnapshot]:
+        return [deepcopy(s) for s in self._items if s.developer_id == developer_id]
+
+    async def get_by_project(self, project_id: str) -> list[KpiSnapshot]:
+        return [deepcopy(s) for s in self._items if s.project_id == project_id]
+
+    async def list_all(self) -> list[KpiSnapshot]:
+        return [deepcopy(s) for s in self._items]
+
+
+class FakeAzureDevOpsGateway(AzureDevOpsGateway):
+    def __init__(
+        self,
+        commits: Optional[list[dict[str, Any]]] = None,
+        pull_requests: Optional[list[dict[str, Any]]] = None,
+        work_items: Optional[list[dict[str, Any]]] = None,
+    ) -> None:
+        self.commits = commits or []
+        self.pull_requests = pull_requests or []
+        self.work_items = work_items or []
+        self.calls: list[tuple[str, str]] = []
+
+    async def fetch_commits(self, organization: str, project: str) -> list[dict[str, Any]]:
+        self.calls.append((organization, project))
+        return list(self.commits)
+
+    async def fetch_pull_requests(
+        self,
+        organization: str,
+        project: str,
+    ) -> list[dict[str, Any]]:
+        return list(self.pull_requests)
+
+    async def fetch_work_items(self, organization: str, project: str) -> list[dict[str, Any]]:
+        return list(self.work_items)
+
+
 @pytest.fixture
 def developer_repo() -> InMemoryDeveloperRepository:
     return InMemoryDeveloperRepository()
@@ -140,3 +197,8 @@ def developer_repo() -> InMemoryDeveloperRepository:
 @pytest.fixture
 def project_repo() -> InMemoryProjectRepository:
     return InMemoryProjectRepository()
+
+
+@pytest.fixture
+def kpi_repo() -> InMemoryKpiRepository:
+    return InMemoryKpiRepository()

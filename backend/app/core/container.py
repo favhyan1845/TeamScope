@@ -9,6 +9,11 @@ from app.application.use_cases.developer_use_cases import (
     ListDevelopersUseCase,
     UpdateDeveloperUseCase,
 )
+from app.application.use_cases.get_developer_progress import (
+    GetDashboardSummaryUseCase,
+    GetDeveloperProgressUseCase,
+    GetProjectProgressUseCase,
+)
 from app.application.use_cases.project_use_cases import (
     CreateProjectUseCase,
     DeleteProjectUseCase,
@@ -16,11 +21,13 @@ from app.application.use_cases.project_use_cases import (
     ListProjectsUseCase,
     UpdateProjectUseCase,
 )
+from app.application.use_cases.sync_azure_metrics import SyncAzureMetricsUseCase
 from app.core.config import Settings
 from app.domain.services.developer_service import DeveloperService
 from app.domain.services.kpi_service import KpiService
 from app.domain.services.project_service import ProjectService
 from app.infrastructure.azure_devops.azure_client import AzureDevOpsClient
+from app.infrastructure.azure_devops.kpi_extractor import KpiExtractor
 from app.infrastructure.persistence.mongo_client import MongoManager
 from app.infrastructure.persistence.repositories.developer_repository import (
     MongoDeveloperRepository,
@@ -47,6 +54,7 @@ class Container:
         self.developer_service = DeveloperService()
         self.project_service = ProjectService()
         self.kpi_service = KpiService()
+        self.kpi_extractor = KpiExtractor()
 
     @property
     def developer_repository(self) -> MongoDeveloperRepository:
@@ -132,4 +140,39 @@ class Container:
             project_repository=self.project_repository,
             developer_repository=self.developer_repository,
             project_service=self.project_service,
+        )
+
+    @property
+    def sync_azure_metrics_use_case(self) -> SyncAzureMetricsUseCase:
+        return SyncAzureMetricsUseCase(
+            azure_gateway=self.azure_client,
+            project_repository=self.project_repository,
+            developer_repository=self.developer_repository,
+            kpi_repository=self.kpi_repository,
+            kpi_extractor=self.kpi_extractor,
+        )
+
+    @property
+    def get_developer_progress_use_case(self) -> GetDeveloperProgressUseCase:
+        return GetDeveloperProgressUseCase(
+            developer_repository=self.developer_repository,
+            kpi_repository=self.kpi_repository,
+            kpi_service=self.kpi_service,
+        )
+
+    @property
+    def get_project_progress_use_case(self) -> GetProjectProgressUseCase:
+        return GetProjectProgressUseCase(
+            project_repository=self.project_repository,
+            kpi_repository=self.kpi_repository,
+            kpi_service=self.kpi_service,
+        )
+
+    @property
+    def get_dashboard_summary_use_case(self) -> GetDashboardSummaryUseCase:
+        return GetDashboardSummaryUseCase(
+            developer_repository=self.developer_repository,
+            project_repository=self.project_repository,
+            kpi_repository=self.kpi_repository,
+            kpi_service=self.kpi_service,
         )
