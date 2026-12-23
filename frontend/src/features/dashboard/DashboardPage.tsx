@@ -110,6 +110,14 @@ export function DashboardPage() {
         <span className={`badge ${health?.azure_devops_configured ? "badge-ok" : "badge-warn"}`}>
           Azure DevOps: {health?.azure_devops_configured ? "Configurado" : "Sin PAT"}
         </span>
+        <span className={`badge ${health?.scheduler_running ? "badge-ok" : "badge-muted"}`}>
+          Scheduler:{" "}
+          {health?.scheduler_running
+            ? `Activo (c/${health.sync_interval_hours ?? 6}h)`
+            : health?.scheduler_enabled
+              ? "Detenido"
+              : "Desactivado"}
+        </span>
       </div>
 
       {error && <div className="alert alert-error"><strong>Error:</strong> {error}</div>}

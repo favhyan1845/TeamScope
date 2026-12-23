@@ -22,11 +22,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     scheduler = SyncScheduler(
         enabled=app_settings.sync_enabled,
         interval_hours=app_settings.sync_interval_hours,
+        sync_callback=lambda: container.sync_azure_metrics_use_case.execute(),
     )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.container = container
+        app.state.scheduler = scheduler
         await container.mongo.connect()
         await container.developer_repository.ensure_indexes()
         await container.project_repository.ensure_indexes()
@@ -41,10 +43,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title=f"{app_settings.app_name} API",
         description="Gestión de equipos de desarrollo y KPIs conectados a Azure DevOps.",
-        version="0.1.0",
+        version="0.7.0",
         lifespan=lifespan,
     )
     app.state.container = container
+    app.state.scheduler = scheduler
 
     app.add_middleware(
         CORSMiddleware,
@@ -64,8 +67,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def root() -> dict[str, str]:
         return {
             "service": app_settings.app_name,
-            "version": "0.5.0",
-            "phase": "5 - KPIs",
+            "version": "0.7.0",
+            "phase": "7 - Scheduler",
             "docs": "/docs",
             "health": "/api/health",
         }

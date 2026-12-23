@@ -5,6 +5,9 @@ export interface HealthStatus {
   database: "connected" | "disconnected";
   database_name: string;
   azure_devops_configured: boolean;
+  scheduler_enabled?: boolean;
+  scheduler_running?: boolean;
+  sync_interval_hours?: number;
   timestamp: string;
 }
 

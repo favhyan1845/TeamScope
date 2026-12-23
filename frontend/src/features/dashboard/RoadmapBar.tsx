@@ -5,8 +5,8 @@ const PHASES = [
   { name: "4. Azure DevOps", status: "done" },
   { name: "5. KPIs API", status: "done" },
   { name: "6. Dashboard", status: "done" },
-  { name: "7. Scheduler", status: "next" },
-  { name: "8. Testing E2E", status: "pending" },
+  { name: "7. Scheduler", status: "done" },
+  { name: "8. Testing E2E", status: "next" },
 ] as const;
 
 export function RoadmapBar() {
