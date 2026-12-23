@@ -1,3 +1,10 @@
+from app.application.use_cases.create_developer import CreateDeveloperUseCase
+from app.application.use_cases.developer_use_cases import (
+    DeleteDeveloperUseCase,
+    GetDeveloperUseCase,
+    ListDevelopersUseCase,
+    UpdateDeveloperUseCase,
+)
 from app.core.config import Settings
 from app.domain.services.developer_service import DeveloperService
 from app.domain.services.kpi_service import KpiService
@@ -41,3 +48,29 @@ class Container:
     @property
     def kpi_repository(self) -> MongoKpiRepository:
         return MongoKpiRepository(self.mongo.get_database())
+
+    @property
+    def create_developer_use_case(self) -> CreateDeveloperUseCase:
+        return CreateDeveloperUseCase(
+            developer_repository=self.developer_repository,
+            developer_service=self.developer_service,
+        )
+
+    @property
+    def list_developers_use_case(self) -> ListDevelopersUseCase:
+        return ListDevelopersUseCase(developer_repository=self.developer_repository)
+
+    @property
+    def get_developer_use_case(self) -> GetDeveloperUseCase:
+        return GetDeveloperUseCase(developer_repository=self.developer_repository)
+
+    @property
+    def update_developer_use_case(self) -> UpdateDeveloperUseCase:
+        return UpdateDeveloperUseCase(
+            developer_repository=self.developer_repository,
+            developer_service=self.developer_service,
+        )
+
+    @property
+    def delete_developer_use_case(self) -> DeleteDeveloperUseCase:
+        return DeleteDeveloperUseCase(developer_repository=self.developer_repository)

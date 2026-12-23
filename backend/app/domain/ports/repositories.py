@@ -16,7 +16,20 @@ class DeveloperRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def list_all(self, active_only: bool = True) -> list[Developer]:
+    async def get_by_email(self, email: str) -> Optional[Developer]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def get_by_azure_id(self, azure_devops_id: str) -> Optional[Developer]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def list_all(
+        self,
+        active_only: bool = True,
+        role: Optional[str] = None,
+        search: Optional[str] = None,
+    ) -> list[Developer]:
         raise NotImplementedError
 
     @abstractmethod

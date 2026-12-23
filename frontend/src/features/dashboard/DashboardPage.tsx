@@ -3,8 +3,8 @@ import { fetchHealth, getApiBaseUrl, type HealthStatus } from "../../services/ap
 
 const PHASES = [
   { name: "1. Setup", detail: "Estructura hexagonal, Docker Compose, MongoDB conectado", status: "done" },
-  { name: "2. CRUD Developers", detail: "Dominio, repos Mongo, endpoints y UI", status: "next" },
-  { name: "3. CRUD Projects", detail: "Entidad proyecto, vínculo dev-proyecto y UI", status: "pending" },
+  { name: "2. CRUD Developers", detail: "Dominio, repos Mongo, endpoints, tests unitarios y UI", status: "done" },
+  { name: "3. CRUD Projects", detail: "Entidad proyecto, vínculo dev-proyecto y UI", status: "next" },
   { name: "4. Azure DevOps", detail: "Adaptador Azure REST API (commits, PRs, WITs)", status: "pending" },
   { name: "5. KPIs", detail: "Snapshots, cálculo de métricas y dashboard API", status: "pending" },
   { name: "6. Frontend Dashboard", detail: "Gráficas de avance por dev y proyecto", status: "pending" },
@@ -41,7 +41,7 @@ export function DashboardPage() {
         <div>
           <h1>Estado del Sistema</h1>
           <p className="subtitle">
-            Fase 1 completada · API base: <code>{getApiBaseUrl()}</code>
+            Fase 2 completada · API base: <code>{getApiBaseUrl()}</code>
           </p>
         </div>
         <button className="btn" type="button" onClick={() => void loadHealth()} disabled={loading}>

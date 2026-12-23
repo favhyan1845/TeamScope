@@ -28,6 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.container = container
         await container.mongo.connect()
+        await container.developer_repository.ensure_indexes()
         scheduler.start()
         try:
             yield
@@ -61,8 +62,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def root() -> dict[str, str]:
         return {
             "service": app_settings.app_name,
-            "version": "0.1.0",
-            "phase": "1 - Setup",
+            "version": "0.2.0",
+            "phase": "2 - CRUD Developers",
             "docs": "/docs",
             "health": "/api/health",
         }
