@@ -19,7 +19,7 @@ export default function App() {
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-title">DevPulse</div>
-          <div className="brand-sub">TeamScope · Fase 1</div>
+          <div className="brand-sub">TeamScope · v1.0</div>
         </div>
         <nav className="nav">
           {NAV_ITEMS.map((item) => (

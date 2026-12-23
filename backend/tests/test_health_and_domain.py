@@ -101,10 +101,10 @@ async def test_health_endpoint_disconnected() -> None:
     assert data["database"] == "disconnected"
 
 
-async def test_phase_placeholder_routes_return_501() -> None:
+async def test_root_endpoint_reports_service_metadata() -> None:
     app = create_app(Settings(mongo_uri="mongodb://localhost:27017"))
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        assert (await client.get("/api/developers")).status_code == 501
-        assert (await client.get("/api/projects")).status_code == 501
-        assert (await client.get("/api/kpis/dashboard")).status_code == 501
+        resp = await client.get("/")
+    assert resp.status_code == 200
+    assert resp.json()["docs"] == "/docs"

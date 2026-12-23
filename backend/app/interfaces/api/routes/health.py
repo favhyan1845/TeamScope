@@ -16,6 +16,7 @@ router = APIRouter(tags=["Health"])
 )
 async def health_check(request: Request) -> JSONResponse:
     container: Container = request.app.state.container
+    scheduler = getattr(request.app.state, "scheduler", None)
     db_ok = await container.mongo.ping()
 
     payload = HealthResponse(
@@ -25,6 +26,9 @@ async def health_check(request: Request) -> JSONResponse:
         database="connected" if db_ok else "disconnected",
         database_name=container.settings.mongo_db_name,
         azure_devops_configured=container.azure_client.is_configured,
+        scheduler_enabled=container.settings.sync_enabled,
+        scheduler_running=bool(scheduler and scheduler.is_running),
+        sync_interval_hours=container.settings.sync_interval_hours,
         timestamp=datetime.now(timezone.utc),
     )
 

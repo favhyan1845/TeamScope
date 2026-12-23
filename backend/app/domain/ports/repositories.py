@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 from typing import Any, Optional
 
 from app.domain.models.developer import Developer
@@ -16,7 +17,20 @@ class DeveloperRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def list_all(self, active_only: bool = True) -> list[Developer]:
+    async def get_by_email(self, email: str) -> Optional[Developer]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def get_by_azure_id(self, azure_devops_id: str) -> Optional[Developer]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def list_all(
+        self,
+        active_only: bool = True,
+        role: Optional[str] = None,
+        search: Optional[str] = None,
+    ) -> list[Developer]:
         raise NotImplementedError
 
     @abstractmethod
@@ -38,7 +52,15 @@ class ProjectRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def list_all(self) -> list[Project]:
+    async def get_by_azure_ref(
+        self,
+        azure_organization: str,
+        azure_project: str,
+    ) -> Optional[Project]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def list_all(self, search: Optional[str] = None) -> list[Project]:
         raise NotImplementedError
 
     @abstractmethod
@@ -61,6 +83,25 @@ class KpiRepository(ABC):
 
     @abstractmethod
     async def get_by_project(self, project_id: str) -> list[KpiSnapshot]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def list_all(self) -> list[KpiSnapshot]:
+        raise NotImplementedError
+
+
+class KpiMetricsExtractor(ABC):
+    @abstractmethod
+    def extract_project_snapshots(
+        self,
+        project_id: str,
+        developers: list[Developer],
+        commits: list[dict[str, Any]],
+        pull_requests: list[dict[str, Any]],
+        work_items: list[dict[str, Any]],
+        *,
+        captured_at: Optional[datetime] = None,
+    ) -> list[KpiSnapshot]:
         raise NotImplementedError
 
 
