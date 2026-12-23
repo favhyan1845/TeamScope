@@ -43,7 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title=f"{app_settings.app_name} API",
         description="Gestión de equipos de desarrollo y KPIs conectados a Azure DevOps.",
-        version="0.7.0",
+        version="1.0.0",
         lifespan=lifespan,
     )
     app.state.container = container
@@ -67,8 +67,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def root() -> dict[str, str]:
         return {
             "service": app_settings.app_name,
-            "version": "0.7.0",
-            "phase": "7 - Scheduler",
+            "version": "1.0.0",
+            "phase": "8 - Testing + Pulido (Completado)",
             "docs": "/docs",
             "health": "/api/health",
         }
